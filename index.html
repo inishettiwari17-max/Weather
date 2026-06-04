@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeatherScope — Real-Time Weather Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header__brand">
+        <span class="header__icon">⛅</span>
+        <h1 class="header__title">WeatherScope</h1>
+      </div>
+      <p class="header__subtitle">Real-Time Weather Dashboard</p>
+    </header>
+
+    <!-- API Key Setup -->
+    <section class="apikey-section" id="apiKeySection">
+      <div class="apikey-box">
+        <span class="apikey-icon">🔑</span>
+        <div class="apikey-body">
+          <p class="apikey-label">OpenWeatherMap API Key</p>
+          <div class="apikey-row">
+            <input
+              type="text"
+              id="apiKeyInput"
+              class="apikey-input"
+              placeholder="Paste your free API key here..."
+              autocomplete="off"
+              aria-label="API Key"
+            />
+            <button class="apikey-btn" id="apiKeySave">Save</button>
+          </div>
+          <p class="apikey-help">Free key at <a href="https://openweathermap.org/api" target="_blank" rel="noopener noreferrer">openweathermap.org</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search -->
+    <section class="search-section">
+      <form class="search-form" id="searchForm" role="search" aria-label="Search weather by city">
+        <div class="search-input-wrapper">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="text"
+            id="cityInput"
+            class="search-input"
+            placeholder="Search for a city..."
+            autocomplete="off"
+            aria-label="City name"
+            aria-describedby="searchHelp"
+          />
+        </div>
+        <button type="submit" class="search-btn" id="searchBtn">
+          <span class="btn-text">Get Weather</span>
+          <span class="btn-loader" aria-hidden="true" hidden></span>
+        </button>
+      </form>
+      <p id="searchHelp" class="search-help">Try: London, New York, Tokyo, Mumbai</p>
+    </section>
+
+    <!-- Error Banner -->
+    <div class="error-banner" id="errorBanner" role="alert" aria-live="polite" hidden>
+      <span class="error-icon">⚠️</span>
+      <p class="error-message" id="errorMessage"></p>
+      <button class="error-close" id="errorClose" aria-label="Dismiss error">✕</button>
+    </div>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard" id="dashboard" hidden>
+
+      <!-- Hero Card -->
+      <section class="hero-card" id="heroCard" aria-label="Current weather overview">
+        <div class="hero-left">
+          <div class="hero-location">
+            <span class="hero-city" id="heroCity">—</span>
+            <span class="hero-country" id="heroCountry"></span>
+          </div>
+          <div class="hero-temp-row">
+            <span class="hero-weather-icon" id="heroIcon" aria-hidden="true"></span>
+            <span class="hero-temp" id="heroTemp">—</span>
+            <div class="temp-toggle" role="group" aria-label="Temperature unit">
+              <button class="unit-btn active" id="btnC" aria-pressed="true">°C</button>
+              <button class="unit-btn" id="btnF" aria-pressed="false">°F</button>
+            </div>
+          </div>
+          <p class="hero-description" id="heroDesc">—</p>
+          <p class="hero-feels" id="heroFeels"></p>
+        </div>
+        <div class="hero-right">
+          <p class="hero-date" id="heroDate"></p>
+          <p class="hero-time" id="heroTime"></p>
+          <p class="hero-update" id="heroUpdate"></p>
+        </div>
+      </section>
+
+      <!-- Metrics Grid -->
+      <section class="metrics-grid" aria-label="Weather metrics">
+        <div class="metric-card" id="metricHumidity">
+          <div class="metric-icon">💧</div>
+          <div class="metric-body">
+            <p class="metric-label">Humidity</p>
+            <p class="metric-value" id="valHumidity">—</p>
+            <p class="metric-bar-wrap"><span class="metric-bar" id="barHumidity"></span></p>
+          </div>
+        </div>
+        <div class="metric-card" id="metricWind">
+          <div class="metric-icon">💨</div>
+          <div class="metric-body">
+            <p class="metric-label">Wind Speed</p>
+            <p class="metric-value" id="valWind">—</p>
+            <p class="metric-sub" id="valWindDir">—</p>
+          </div>
+        </div>
+        <div class="metric-card" id="metricPressure">
+          <div class="metric-icon">🌡️</div>
+          <div class="metric-body">
+            <p class="metric-label">Pressure</p>
+            <p class="metric-value" id="valPressure">—</p>
+            <p class="metric-sub">hPa</p>
+          </div>
+        </div>
+        <div class="metric-card" id="metricVisibility">
+          <div class="metric-icon">👁️</div>
+          <div class="metric-body">
+            <p class="metric-label">Visibility</p>
+            <p class="metric-value" id="valVisibility">—</p>
+            <p class="metric-sub">km</p>
+          </div>
+        </div>
+        <div class="metric-card" id="metricSunrise">
+          <div class="metric-icon">🌅</div>
+          <div class="metric-body">
+            <p class="metric-label">Sunrise</p>
+            <p class="metric-value" id="valSunrise">—</p>
+          </div>
+        </div>
+        <div class="metric-card" id="metricSunset">
+          <div class="metric-icon">🌇</div>
+          <div class="metric-body">
+            <p class="metric-label">Sunset</p>
+            <p class="metric-value" id="valSunset">—</p>
+          </div>
+        </div>
+        <div class="metric-card" id="metricCloud">
+          <div class="metric-icon">☁️</div>
+          <div class="metric-body">
+            <p class="metric-label">Cloud Cover</p>
+            <p class="metric-value" id="valCloud">—</p>
+            <p class="metric-bar-wrap"><span class="metric-bar" id="barCloud"></span></p>
+          </div>
+        </div>
+        <div class="metric-card" id="metricCoords">
+          <div class="metric-icon">📍</div>
+          <div class="metric-body">
+            <p class="metric-label">Coordinates</p>
+            <p class="metric-value" id="valLat">—</p>
+            <p class="metric-sub" id="valLon">—</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Raw JSON Viewer -->
+      <section class="json-section">
+        <button class="json-toggle" id="jsonToggle" aria-expanded="false" aria-controls="jsonViewer">
+          <span>🗂️ View Raw JSON Response</span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </button>
+        <div class="json-viewer" id="jsonViewer" hidden>
+          <pre class="json-pre" id="jsonPre"></pre>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState">
+      <div class="empty-globe">🌍</div>
+      <h2>Search for a city to get started</h2>
+      <p>Enter any city name above to fetch live weather data from OpenWeatherMap API.</p>
+    </div>
+
+    <footer class="footer">
+      <p>Data from <a href="https://openweathermap.org/" target="_blank" rel="noopener noreferrer">OpenWeatherMap API</a> · Built with vanilla JS &amp; Fetch API</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
